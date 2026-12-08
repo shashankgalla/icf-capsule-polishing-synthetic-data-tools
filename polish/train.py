@@ -60,7 +60,7 @@ def parse_args():
     parser.add_argument("--output_dir", type=str, default="checkpoints")
 
     parser.add_argument("--method_profile", choices=["legacy_supplied", "paper_declared"], required=True, help="Explicit scientific version; paper_declared changes legacy results")
-    parser.add_argument("--allow_historical_protocol", action="store_true", help="Explicitly accept shared simulations for historical temporal evaluation")
+    parser.add_argument("--allow_historical_protocol", action="store_true", help="Explicitly accept shared rendered sequences for historical temporal evaluation")
     parser.add_argument("--deterministic", action="store_true", help="Disable TF32 and benchmark selection for reproducibility tests")
     parser.add_argument("--max_steps", type=int, default=None, help="Integration test limit; not a paper benchmark")
     parser.add_argument("--R_g", type=float, default=.3168)

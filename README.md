@@ -27,7 +27,7 @@ python -m polish.cli download \
 python -m polish.cli audit --metadata data/splits/trajectory_disjoint/metadata.csv --output audit.json
 ```
 
-The dataset has two splits: `historical_temporal` (used in the paper's early ablations) and `trajectory_disjoint` (whole simulations held out, no leakage across train/val/test). Prefer `trajectory_disjoint` for new work; use `--allow_historical_protocol` if you need the other one.
+The dataset has two splits: `historical_temporal` (used in the paper's early ablations) and `trajectory_disjoint` (whole rendered sequences held out, no leakage across train/val/test). Prefer `trajectory_disjoint` for new work; use `--allow_historical_protocol` if you need the other one.
 
 ## Train
 
@@ -65,9 +65,9 @@ python -m polish.evaluate \
 
 `evaluate` currently reports paired PSNR/SSIM. It doesn't include the paper's full detector-based slip/speed rank pipeline, LPIPS, FID, or FVD.
 
-## Rendering new simulations
+## Rendering new synthetic videos
 
-`generation/render_blender.py` runs the procedural simulator that generated the dataset (requires Blender). `generation/preprocess.py` applies the fixed crop/resize used to export frames.
+`generation/render_blender.py` is the kinematic renderer that produced the dataset (requires Blender). It animates the capsule from the analytical kinematic model at a requested speed and slip. It is a positive-control renderer, not a calibrated simulator of the polishing process. The metadata columns `sim_id` and `simulation_seed` identify rendered sequences. `generation/preprocess.py` applies the fixed crop/resize used to export frames.
 
 ```bash
 python scripts/gpu_validation.py --dataset data --base-model "$BASE_MODEL" --output outputs/integration

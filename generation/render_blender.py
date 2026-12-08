@@ -9,9 +9,9 @@ import subprocess
 # ==========================================
 # 0. CONFIGURATION — CHANGE THESE BEFORE EACH RUN
 # ==========================================
-# Select which RPM/slip condition to simulate.
+# Select which RPM/slip condition to render.
 # These can be overridden without editing the file, e.g.:
-#   OMEGA_P_RPM=78 SC_TARGET=0.95 blender --background --python shell_simulation_blender.py
+#   OMEGA_P_RPM=78 SC_TARGET=0.95 blender --background --python generation/render_blender.py
 OMEGA_P_RPM = int(os.environ.get("OMEGA_P_RPM", 78))
 
 # Head-contact slip at C under the no-slip-at-A/B model.
@@ -143,7 +143,7 @@ if BATCH_RENDER and os.environ.get("_CSLIP_BATCH_CHILD") != "1":
     if not script_path:
         raise RuntimeError(
             "Batch render could not resolve this script path. Save the Text Editor "
-            "script or run: blender --background --python blender_scripts/shell_simulation_blender.py"
+            "script or run: blender --background --python generation/render_blender.py"
         )
 
     print("\nBATCH_RENDER=1: starting controlled C-slip batch launcher.")
@@ -200,7 +200,7 @@ RPM_LABEL = f"rpm_{OMEGA_P_RPM:03d}"
 RUN_ID = f"seq_{RUN_INDEX}_rpm{OMEGA_P_RPM:03d}_{SC_LABEL}"
 OUTPUT_DIR  = os.path.join(OUTPUT_ROOT, RUN_GROUP, RPM_LABEL, RUN_ID)
 if os.path.exists(OUTPUT_DIR):
-    raise FileExistsError("Refusing to overwrite an existing simulation")
+    raise FileExistsError("Refusing to overwrite an existing render")
 os.makedirs(OUTPUT_DIR, exist_ok=False)
 os.makedirs(os.path.join(OUTPUT_DIR, "frames"), exist_ok=True)
 

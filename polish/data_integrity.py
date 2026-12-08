@@ -85,6 +85,6 @@ def audit(metadata_csv, strict=True, hash_frames=True):
               'shared_seeds': shared_seeds, 'duplicate_frame_content': duplicate_content,
               'hashed_unique_frames': len(hashes), 'issues': issues,
               'limits': ['SHA-256 checks exact duplicates, not perceptual similarity.',
-                         'Seed metadata is checked, but simulator provenance is not independently certified.',
+                         'Seed metadata is checked, but renderer provenance is not independently certified.',
                          'No conclusions about private experimental data are made.']}
     return report

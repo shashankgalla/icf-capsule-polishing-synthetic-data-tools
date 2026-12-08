@@ -33,25 +33,25 @@ def main():
     records, metadata = [], {}
     for sid in sim_ids:
         if Path(sid).name != sid:
-            raise ValueError('Invalid simulation ID')
+            raise ValueError('Invalid sequence ID')
         seq = source / 'controlled_c_slip' / sid
         meta = json.loads((seq / f'{sid}_metadata.json').read_text())
         if meta['parameters'].get('regime') != 'controlled_c_slip':
-            raise ValueError('Unexpected simulation metadata')
+            raise ValueError('Unexpected sequence metadata')
         cleaned = {key: meta[key] for key in ['run_id', 'description', 'parameters', 'geometry', 'derived_kinematics', 'dataset_stats']}
         prep = meta.get('preprocessing', {})
         cleaned['preprocessing'] = {k: prep[k] for k in ['crop_x0_px', 'crop_y0_px', 'crop_width_px', 'crop_height_px', 'q4_resize'] if k in prep}
         metadata[sid] = cleaned
     if len({m['parameters']['seed'] for m in metadata.values()}) != len(sim_ids):
-        raise ValueError('Simulation seed reuse requires grouping by seed before release')
-    # Explicit new protocol. All clips from one simulation stay in one split.
+        raise ValueError('Seed reuse across rendered sequences requires grouping by seed before release')
+    # Explicit new protocol. All clips from one rendered sequence stay in one split.
     # This changes the scientific question and does not reproduce historical results.
     order = sim_ids.copy()
     random.Random(args.split_seed).shuffle(order)
     ntrain, nval = int(len(order) * .7), max(1, int(len(order) * .1))
     assignment = {sid: ('train' if i < ntrain else 'val' if i < ntrain + nval else 'test') for i, sid in enumerate(order)}
     if len(order) < 3 or not 0 < ntrain < ntrain + nval < len(order):
-        raise ValueError('At least three simulation groups are required')
+        raise ValueError('At least three sequence groups are required')
     out.mkdir(parents=True)
     for sid in sim_ids:
         seq = source / 'controlled_c_slip' / sid
@@ -75,7 +75,7 @@ def main():
             'frame_size': [480, 48], 'clip_length': 30, 'fps': 100,
             'normalization': {'legacy_supplied': {'column': 'rpm', 'min': 10, 'max': 40}, 'paper_declared': {'column': 'raw_rpm', 'min': 21, 'max': 108}},
             'split_seed': args.split_seed, 'release_license': 'UNDECIDED: owner approval required',
-            'protocols': {'historical_temporal': 'Original frame intervals and split assignments preserved. Shared simulations and seeds across splits.', 'trajectory_disjoint': 'New split: whole simulation groups, 70/10/20 by group count. New results required.'},
+            'protocols': {'historical_temporal': 'Original frame intervals and split assignments preserved. Shared rendered sequences and seeds across splits.', 'trajectory_disjoint': 'New split: whole sequence groups, 70/10/20 by group count. New results required.'},
             'generation_slips': sorted({float(r['slip']) for r in records}),
             'excluded': ['Private experimental data', 'Model and detector weights', 'Stale unscaled GT NPZ', 'Absolute source paths']}
     (out / 'dataset_info.json').write_text(json.dumps(info, indent=2) + '\n')
